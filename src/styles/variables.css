@@ -1,0 +1,18 @@
+:root {
+  font-family: "Inter", sans-serif;
+
+  --primary: #7c3aed;
+  --primary-dark: #6d28d9;
+  --background: #f8f9fc;
+  --surface: #ffffff;
+  --text-primary: #171717;
+  --text-secondary: #737373;
+  --border: #eeeeef;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --sidebar-width: 250px;
+  --transition: 0.25s ease;
+}
