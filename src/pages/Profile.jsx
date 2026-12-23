@@ -6,7 +6,7 @@ import {
   Edit3,
   X,
 } from "lucide-react";
-import "../styles/Profile.css";
+import "../styles/profile.css";
 
 const initialUser = {
   name: "Anto Sureshkumar",
