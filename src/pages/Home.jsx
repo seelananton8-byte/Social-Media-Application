@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import CreatePost from "./CreatePost";
 import Explore from "./Explore";
+import Profile from "./Profile";
 
 const stories = [
   { name: "Your story", avatar: "https://i.pravatar.cc/150?img=11", own: true },
@@ -296,8 +297,16 @@ export default function Home() {
             <Menu size={23} />
           </button>
 
-          <h2>Home Feed</h2>
-
+          <h2>
+            {active === "Explore"
+              ? "Explore"
+              : active === "Create Post"
+              ? "Create Post"
+              : active === "Profile"
+              ? "My Profile"
+              : "Home Feed"}
+          </h2>
+          
           <div className="search-box">
             <Search size={18} />
             <input
@@ -322,7 +331,10 @@ export default function Home() {
             />
           ) : active === "Explore" ? (
             <Explore />
-          ) : (
+          ) : active === "Profile" ? (
+            <Profile />
+          ) :
+          (
             <div className="feed-layout">
               <div className="feed-column">
                 <Stories />
