@@ -858,3 +858,284 @@ img {
     width: 100%;
   }
 }
+
+/* EXPLORE PAGE */
+
+.explore-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 35px 40px;
+}
+
+.explore-heading {
+  margin-bottom: 25px;
+}
+
+.explore-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #783ee0;
+}
+
+.explore-title h2 {
+  color: #20202a;
+  font-size: 23px;
+}
+
+.explore-heading p {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #92929d;
+}
+
+.explore-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 17px;
+  background: #fff;
+  border: 1px solid #eeeef2;
+  border-radius: 12px;
+  color: #783ee0;
+  margin-bottom: 32px;
+}
+
+.explore-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  color: #333;
+  font-size: 13px;
+}
+
+.explore-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+  gap: 10px;
+}
+
+.explore-section-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #783ee0;
+}
+
+.explore-section-heading h3 {
+  color: #252535;
+  font-size: 15px;
+}
+
+.explore-section-heading > span {
+  font-size: 11px;
+  color: #9999a4;
+}
+
+.explore-users-section {
+  margin-bottom: 38px;
+}
+
+.explore-users-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.explore-user-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #eeeef2;
+  border-radius: 13px;
+  min-width: 0;
+}
+
+.explore-user-card > img {
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.explore-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.explore-user-info strong {
+  font-size: 12px;
+}
+
+.explore-user-info > span {
+  color: #9999a4;
+  font-size: 10px;
+}
+
+.explore-user-info p {
+  color: #777786;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.explore-user-info small {
+  color: #783ee0;
+  font-size: 10px;
+}
+
+.explore-follow-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 13px;
+  background: #783ee0;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.explore-follow-btn.following {
+  background: #f0eaff;
+  color: #783ee0;
+}
+
+.explore-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.explore-categories button {
+  padding: 9px 16px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #e9e7ef;
+  color: #777786;
+  font-size: 11px;
+  transition: 0.2s ease;
+}
+
+.explore-categories button.selected {
+  background: #783ee0;
+  color: #fff;
+  border-color: #783ee0;
+}
+
+.explore-post-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.explore-post-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #eeeef2;
+  cursor: pointer;
+}
+
+.explore-post-card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.explore-post-card:hover > img {
+  transform: scale(1.07);
+}
+
+.explore-post-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: #0007;
+  color: white;
+  opacity: 0;
+  transition: 0.2s ease;
+}
+
+.explore-post-card:hover .explore-post-overlay {
+  opacity: 1;
+}
+
+.explore-post-overlay > div {
+  display: flex;
+  gap: 20px;
+}
+
+.explore-post-overlay span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.explore-post-overlay p {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.explore-empty {
+  grid-column: 1 / -1;
+  padding: 30px;
+  text-align: center;
+  color: #92929d;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .explore-users-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .explore-page {
+    padding: 25px 14px;
+  }
+
+  .explore-post-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .explore-user-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .explore-user-card > img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .explore-follow-btn {
+    padding: 8px;
+  }
+
+  .explore-section-heading h3 {
+    font-size: 13px;
+  }
+}

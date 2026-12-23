@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import CreatePost from "./CreatePost";
+import Explore from "./Explore";
 
 const stories = [
   { name: "Your story", avatar: "https://i.pravatar.cc/150?img=11", own: true },
@@ -319,6 +320,8 @@ export default function Home() {
                 setActive("Home");
               }}
             />
+          ) : active === "Explore" ? (
+            <Explore />
           ) : (
             <div className="feed-layout">
               <div className="feed-column">
