@@ -21,6 +21,7 @@ import {
 import CreatePost from "./CreatePost";
 import Explore from "./Explore";
 import Profile from "./Profile";
+import Notifications from "./Notifications";
 
 const stories = [
   { name: "Your story", avatar: "https://i.pravatar.cc/150?img=11", own: true },
@@ -333,6 +334,8 @@ export default function Home() {
             <Explore />
           ) : active === "Profile" ? (
             <Profile />
+          ) : active === "Notifications" ? (
+            <Notifications />
           ) :
           (
             <div className="feed-layout">
