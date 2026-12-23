@@ -13,7 +13,6 @@ import {
   Send,
   MoreHorizontal,
   Bookmark,
-  ImagePlus,
   LogOut,
   Menu,
   X,

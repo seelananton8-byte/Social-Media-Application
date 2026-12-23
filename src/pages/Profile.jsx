@@ -3,7 +3,6 @@ import {
   Grid3X3,
   Bookmark,
   Settings,
-  Camera,
   Edit3,
   X,
 } from "lucide-react";
