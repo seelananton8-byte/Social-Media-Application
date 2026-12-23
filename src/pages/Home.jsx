@@ -18,6 +18,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import CreatePost from "./CreatePost";
 
 const stories = [
   { name: "Your story", avatar: "https://i.pravatar.cc/150?img=11", own: true },
@@ -311,29 +312,38 @@ export default function Home() {
           </button>
         </header>
 
-        <div className="feed-layout">
-          <div className="feed-column">
-            <Stories />
+        {active === "Create Post" ? (
+            <CreatePost
+              onPublish={(newPost) => {
+                setPosts((prev) => [newPost, ...prev]);
+                setActive("Home");
+              }}
+            />
+          ) : (
+            <div className="feed-layout">
+              <div className="feed-column">
+                <Stories />
 
-            <div className="feed-heading">
-              <div>
-                <h2>Your Feed</h2>
-                <p>See what's happening around you</p>
+                <div className="feed-heading">
+                  <div>
+                    <h2>Your Feed</h2>
+                    <p>See what's happening around you</p>
+                  </div>
+                  <button className="latest-button">Latest ↓</button>
+                </div>
+
+                {posts.map((post) => (
+                  <PostCard
+                    key={post.id}
+                    post={post}
+                    onLike={handleLike}
+                  />
+                ))}
               </div>
-              <button className="latest-button">Latest ↓</button>
+
+              <RightPanel />
             </div>
-
-            {posts.map((post) => (
-              <PostCard
-                key={post.id}
-                post={post}
-                onLike={handleLike}
-              />
-            ))}
-          </div>
-
-          <RightPanel />
-        </div>
+          )}
       </main>
     </div>
   );
