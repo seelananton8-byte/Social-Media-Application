@@ -6,7 +6,7 @@ import {
   MessageCircle,
   PlusSquare,
   UserRound,
-  Settings,
+  Settings as SettingsIcon,
   Search,
   Heart,
   MessageSquare,
@@ -21,6 +21,8 @@ import CreatePost from "./CreatePost";
 import Explore from "./Explore";
 import Profile from "./Profile";
 import Notifications from "./Notifications";
+import Settings from "./Settings";
+import Messages from "./Messages";
 
 const stories = [
   { name: "Your story", avatar: "https://i.pravatar.cc/150?img=11", own: true },
@@ -74,7 +76,7 @@ function Sidebar({ active, setActive, open, close }) {
     { label: "Notifications", icon: Bell },
     { label: "Create Post", icon: PlusSquare },
     { label: "Profile", icon: UserRound },
-    { label: "Settings", icon: Settings },
+    { label: "Settings", icon: SettingsIcon },
   ];
 
   return (
@@ -304,6 +306,10 @@ export default function Home() {
               ? "Create Post"
               : active === "Profile"
               ? "My Profile"
+              : active === "Messages"
+              ? "Messages"
+              : active === "Settings"
+              ? "Settings"
               : "Home Feed"}
           </h2>
           
@@ -335,7 +341,11 @@ export default function Home() {
             <Profile />
           ) : active === "Notifications" ? (
             <Notifications />
-          ) :
+          ) : active === "Messages" ? (
+            <Messages /> 
+          ) : active === "Settings" ? (
+            <Settings /> 
+          ) : 
           (
             <div className="feed-layout">
               <div className="feed-column">

@@ -1,13 +1,8 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
-function Login() {
-  return <div>Connectly Login</div>;
-}
-
-function Register() {
-  return <div>Connectly Register</div>;
-}
 
 function App() {
   return (
