@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { toggleFollow as follow } from "../store/store";
 import {
   Search,
   Compass,
@@ -132,7 +135,8 @@ const categories = ["All", "Travel", "Nature", "Lifestyle", "Photography"];
 export default function Explore() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [following, setFollowing] = useState([]);
+  const following = useSelector((st) => st.following);
+  const dispatch = useDispatch();
 
   const filteredPosts = useMemo(() => {
     return explorePosts.filter((post) => {
@@ -156,12 +160,9 @@ export default function Explore() {
     );
   }, [search]);
 
-  const toggleFollow = (username) => {
-    setFollowing((prev) =>
-      prev.includes(username)
-        ? prev.filter((name) => name !== username)
-        : [...prev, username]
-    );
+  const toggleFollow = (u) => {
+    dispatch(follow(u));
+    toast.success(following.includes(u) ? `Unfollowed @${u}` : `Following @${u}`);
   };
 
   return (

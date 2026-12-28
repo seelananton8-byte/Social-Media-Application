@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useNavigate, useLocation, Outlet, useOutletContext } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { logout, setPosts, addPost, patchPost, toggleFollow } from "../store/store";
 import {
   Home as HomeIcon,
   Compass,
@@ -18,11 +22,6 @@ import {
   X,
 } from "lucide-react";
 import CreatePost from "./CreatePost";
-import Explore from "./Explore";
-import Profile from "./Profile";
-import Notifications from "./Notifications";
-import Settings from "./Settings";
-import Messages from "./Messages";
 
 const stories = [
   { name: "Your story", avatar: "https://i.pravatar.cc/150?img=11", own: true },
@@ -68,15 +67,19 @@ const suggestions = [
   { name: "Emma Wilson", username: "emma.w", avatar: "https://i.pravatar.cc/150?img=45" },
 ];
 
-function Sidebar({ active, setActive, open, close }) {
+function Sidebar({ open, close }) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const dispatch = useDispatch();
+
   const items = [
-    { label: "Home", icon: HomeIcon },
-    { label: "Explore", icon: Compass },
-    { label: "Messages", icon: MessageCircle },
-    { label: "Notifications", icon: Bell },
-    { label: "Create Post", icon: PlusSquare },
-    { label: "Profile", icon: UserRound },
-    { label: "Settings", icon: SettingsIcon },
+    { label: "Home", path: "/", icon: HomeIcon },
+    { label: "Explore", path: "/explore", icon: Compass },
+    { label: "Messages", path: "/messages", icon: MessageCircle },
+    { label: "Notifications", path: "/notifications", icon: Bell },
+    { label: "Create Post", path: "/create", icon: PlusSquare },
+    { label: "Profile", path: "/profile", icon: UserRound },
+    { label: "Settings", path: "/settings", icon: SettingsIcon },
   ];
 
   return (
@@ -99,9 +102,9 @@ function Sidebar({ active, setActive, open, close }) {
             return (
               <button
                 key={item.label}
-                className={`nav-item ${active === item.label ? "active" : ""}`}
+                className={`nav-item ${pathname === item.path ? "active" : ""}`}
                 onClick={() => {
-                  setActive(item.label);
+                  navigate(item.path);
                   close();
                 }}
               >
@@ -125,7 +128,10 @@ function Sidebar({ active, setActive, open, close }) {
             <MoreHorizontal size={20} />
           </div>
 
-          <button className="nav-item logout">
+          <button 
+            className="nav-item logout"
+            onClick={() => { dispatch(logout()); toast.success("Logged out"); }}
+            >
             <LogOut size={20} />
             <span>Log out</span>
           </button>
@@ -140,7 +146,6 @@ function Stories() {
     <section className="stories-section">
       <div className="section-heading">
         <h3>Stories</h3>
-        <button>See all</button>
       </div>
 
       <div className="stories-list">
@@ -158,73 +163,75 @@ function Stories() {
   );
 }
 
-function PostCard({ post, onLike }) {
+function PostCard({ post }) {
+  const dispatch = useDispatch();
+  const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const list = post.myComments ?? [];
+  const update = (changes) => dispatch(patchPost({ id: post.id, ...changes }));
+
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/?post=${post.id}`);
+      toast.success("Link copied");
+    } catch { toast.error("Could not copy the link"); }
+  };
+  const comment = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    update({ myComments: [...list, text.trim()] });
+    setText("");
+    setOpen(true);
+    toast.success("Comment posted");
+  };
+
   return (
     <article className="post-card">
       <div className="post-header">
         <div className="post-user">
           <img src={post.avatar} alt={post.name} />
-          <div>
-            <strong>{post.name}</strong>
-            <span>{post.location}</span>
-          </div>
+          <div><strong>{post.name}</strong><span>{post.location}</span></div>
         </div>
-        <button className="icon-button" aria-label="More options">
-          <MoreHorizontal size={22} />
-        </button>
       </div>
-
-      <img className="post-image" src={post.image} alt="Post" />
-
+      <div className="post-media" onDoubleClick={() => { update({ liked: true }); setBurst((n) => n + 1); }}>
+        <img className="post-image" src={post.image} alt={post.caption} loading="lazy" />
+        {burst > 0 && <Heart key={burst} className="heart-burst" size={96} fill="currentColor" />}
+      </div>
       <div className="post-content">
         <div className="post-actions">
           <div className="post-action-left">
-            <button
-              className={`icon-button ${post.liked ? "liked" : ""}`}
-              onClick={() => onLike(post.id)}
-              aria-label="Like post"
-            >
+            <button className={`icon-button ${post.liked ? "liked" : ""}`} onClick={() => update({ liked: !post.liked })} aria-label="Like post" aria-pressed={post.liked}>
               <Heart size={23} fill={post.liked ? "currentColor" : "none"} />
             </button>
-            <button className="icon-button" aria-label="Comments">
-              <MessageSquare size={22} />
-            </button>
-            <button className="icon-button" aria-label="Share">
-              <Send size={22} />
-            </button>
+            <button className="icon-button" onClick={() => setOpen(!open)} aria-label="Comments"><MessageSquare size={22} /></button>
+            <button className="icon-button" onClick={share} aria-label="Share"><Send size={22} /></button>
           </div>
-          <button className="icon-button" aria-label="Save post">
-            <Bookmark size={22} />
+          <button className="icon-button" aria-label="Save post" aria-pressed={!!post.saved} onClick={() => { update({ saved: !post.saved }); toast.success(post.saved ? "Removed from saved" : "Saved"); }}>
+            <Bookmark size={22} fill={post.saved ? "currentColor" : "none"} />
           </button>
         </div>
-
-        <strong className="likes-count">
-          {(post.likes + (post.liked ? 1 : 0)).toLocaleString()} likes
-        </strong>
-
-        <p className="post-caption">
-          <strong>{post.username}</strong> {post.caption}
-        </p>
-
-        <button className="comments-link">
-          View all {post.comments} comments
-        </button>
-
+        <strong className="likes-count">{(post.likes + (post.liked ? 1 : 0)).toLocaleString()} likes</strong>
+        <p className="post-caption"><strong>{post.username}</strong> {post.caption}</p>
+        <button className="comments-link" onClick={() => setOpen(!open)}>View all {post.comments + list.length} comments</button>
+        {open && list.map((c, i) => <p className="post-caption" key={i}><strong>anto.dev</strong> {c}</p>)}
         <span className="post-time">{post.time}</span>
+        <form className="comment-form" onSubmit={comment}>
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a comment..." aria-label="Add a comment" />
+          <button disabled={!text.trim()}>Post</button>
+        </form>
       </div>
     </article>
   );
 }
 
 function RightPanel() {
-  const [following, setFollowing] = useState([]);
+  const following = useSelector((st) => st.following);
+  const dispatch = useDispatch();
 
-  const toggleFollow = (username) => {
-    setFollowing((prev) =>
-      prev.includes(username)
-        ? prev.filter((name) => name !== username)
-        : [...prev, username]
-    );
+  const follow = (u) => {
+    dispatch(toggleFollow(u));
+    toast.success(following.includes(u) ? `Unfollowed @${u}` : `Following @${u}`);
   };
 
   return (
@@ -235,12 +242,10 @@ function RightPanel() {
           <strong>anto.dev</strong>
           <span>Anto Sureshkumar</span>
         </div>
-        <button className="switch-button">Switch</button>
       </div>
 
       <div className="suggestion-heading">
         <strong>Suggested for you</strong>
-        <button>See All</button>
       </div>
 
       <div className="suggestions-list">
@@ -251,7 +256,7 @@ function RightPanel() {
               <strong>{user.username}</strong>
               <span>{user.name}</span>
             </div>
-            <button onClick={() => toggleFollow(user.username)}>
+            <button onClick={() => follow(user.username)}>
               {following.includes(user.username) ? "Following" : "Follow"}
             </button>
           </div>
@@ -267,111 +272,52 @@ function RightPanel() {
 }
 
 export default function Home() {
-  const [active, setActive] = useState("Home");
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const dispatch = useDispatch();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [posts, setPosts] = useState(initialPosts);
+  const titles = { "/": "Home", "/explore": "Explore", "/messages": "Messages", "/notifications": "Notifications", "/create": "Create post", "/profile": "My profile", "/settings": "Settings" };
+  const posts = useSelector((st) => st.posts);
   const [search, setSearch] = useState("");
-
-  const handleLike = (id) => {
-    setPosts((prev) =>
-      prev.map((post) =>
-        post.id === id ? { ...post, liked: !post.liked } : post
-      )
-    );
-  };
+  if (!posts) dispatch(setPosts(initialPosts));
 
   return (
     <div className="app-layout">
-      <Sidebar
-        active={active}
-        setActive={setActive}
-        open={menuOpen}
-        close={() => setMenuOpen(false)}
-      />
-
+      <Sidebar open={menuOpen} close={() => setMenuOpen(false)} />
       <main className="main-content">
         <header className="topbar">
-          <button
-            className="mobile-menu-button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu size={23} />
-          </button>
-
-          <h2>
-            {active === "Explore"
-              ? "Explore"
-              : active === "Create Post"
-              ? "Create Post"
-              : active === "Profile"
-              ? "My Profile"
-              : active === "Messages"
-              ? "Messages"
-              : active === "Settings"
-              ? "Settings"
-              : "Home Feed"}
-          </h2>
-          
+          <button className="mobile-menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={23} /></button>
+          <h2>{titles[pathname]}</h2>
           <div className="search-box">
             <Search size={18} />
-            <input
-              placeholder="Search people, posts..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+            <input placeholder="Search your feed..." value={search} onChange={(e) => { setSearch(e.target.value); if (pathname !== "/") navigate("/"); }} />
           </div>
-
-          <button className="topbar-notification" aria-label="Notifications">
-            <Bell size={21} />
-            <span />
-          </button>
+          <button className="topbar-notification" aria-label="Notifications" onClick={() => navigate("/notifications")}><Bell size={21} /><span /></button>
         </header>
-
-        {active === "Create Post" ? (
-            <CreatePost
-              onPublish={(newPost) => {
-                setPosts((prev) => [newPost, ...prev]);
-                setActive("Home");
-              }}
-            />
-          ) : active === "Explore" ? (
-            <Explore />
-          ) : active === "Profile" ? (
-            <Profile />
-          ) : active === "Notifications" ? (
-            <Notifications />
-          ) : active === "Messages" ? (
-            <Messages /> 
-          ) : active === "Settings" ? (
-            <Settings /> 
-          ) : 
-          (
-            <div className="feed-layout">
-              <div className="feed-column">
-                <Stories />
-
-                <div className="feed-heading">
-                  <div>
-                    <h2>Your Feed</h2>
-                    <p>See what's happening around you</p>
-                  </div>
-                  <button className="latest-button">Latest ↓</button>
-                </div>
-
-                {posts.map((post) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    onLike={handleLike}
-                  />
-                ))}
-              </div>
-
-              <RightPanel />
-            </div>
-          )}
+        <Outlet context={search} />
       </main>
     </div>
   );
+}
+
+export function Feed() {
+  const posts = useSelector((st) => st.posts) ?? [];
+  const q = (useOutletContext() ?? "").toLowerCase();
+  const shown = posts.filter((p) => `${p.name} ${p.username} ${p.caption} ${p.location}`.toLowerCase().includes(q));
+  return (
+    <div className="feed-layout">
+      <div className="feed-column">
+        <Stories />
+        {shown.map((post) => <PostCard key={post.id} post={post} />)}
+        {shown.length === 0 && <p className="explore-empty">No posts match your search.</p>}
+      </div>
+      <RightPanel />
+    </div>
+  );
+}
+
+export function NewPost() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  return <CreatePost onPublish={(p) => { dispatch(addPost(p)); navigate("/"); }} />;
 }

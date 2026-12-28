@@ -13,7 +13,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <Provider store={store}>
       <BrowserRouter>
         <App />
-        <Toaster position="top-right" />
+        <Toaster position="bottom-center" toastOptions={{ duration: 2200, style: { borderRadius: 999, background: "var(--text-primary)", color: "var(--surface)" } }} />
       </BrowserRouter>
     </Provider>
   </React.StrictMode>

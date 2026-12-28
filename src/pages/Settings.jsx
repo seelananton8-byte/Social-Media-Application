@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { setDark } from "../store/store";
 import {
   User,
   Lock,
@@ -15,7 +18,8 @@ import "../styles/settings.css";
 
 function Settings() {
   const [activeTab, setActiveTab] = useState("account");
-  const [darkMode, setDarkMode] = useState(false);
+  const darkMode = useSelector((s) => s.dark);
+  const dispatch = useDispatch();
   const [privateAccount, setPrivateAccount] = useState(false);
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(true);
@@ -23,7 +27,7 @@ function Settings() {
 
   const [profile, setProfile] = useState({
     name: "Anto Sureshkumar",
-    username: "anto_suresh",
+    username: "anto.dev",
     email: "anto@example.com",
   });
 
@@ -42,7 +46,12 @@ function Settings() {
   };
 
   const handleSave = () => {
-    alert("Settings saved successfully!");
+    if (activeTab === "password") {
+      if (!password.current || password.newPassword.length < 8) return toast.error("Enter your current password and a new one of 8+ characters");
+      if (password.newPassword !== password.confirm) return toast.error("Passwords do not match");
+      return toast("Password change needs the backend");
+    }
+    toast.success("Settings saved");
   };
 
   const tabs = [
@@ -214,7 +223,7 @@ function Settings() {
                   <input
                     type="checkbox"
                     checked={darkMode}
-                    onChange={(e) => setDarkMode(e.target.checked)}
+                    onChange={(e) => { dispatch(setDark(e.target.checked)); toast.success(e.target.checked ? "Dark mode on" : "Light mode on"); }}
                   />
                   <span />
                 </label>

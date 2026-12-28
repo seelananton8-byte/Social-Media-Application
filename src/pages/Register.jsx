@@ -1,8 +1,12 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, Camera } from "lucide-react";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -22,15 +26,16 @@ function Register() {
   };
 
   const handleRegister = (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
-      return;
-    }
+  if (formData.password !== formData.confirmPassword) {
+    toast.error("Passwords do not match");
+    return;
+  }
 
-    alert("Registration UI working! Backend integration will be added later.");
-  };
+  toast.success("Account created. Log in to continue.");
+  navigate("/login");
+};
 
   return (
     <div className="auth-page">

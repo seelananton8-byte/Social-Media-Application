@@ -62,12 +62,12 @@
 }
 
 .settings-tab:hover {
-  background: #f7f5ff;
+  background: var(--background);
   color: var(--primary);
 }
 
 .settings-tab.active {
-  background: #f1edff;
+  background: var(--background);
   color: var(--primary);
 }
 
@@ -193,7 +193,7 @@
   height: 18px;
   left: 3px;
   top: 3px;
-  background: white;
+  background: var(--surface);
   border-radius: 50%;
   transition: 0.25s ease;
 }

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
+import toast from "react-hot-toast";
 import {
   Grid3X3,
   Bookmark,
@@ -10,10 +12,10 @@ import "../styles/profile.css";
 
 const initialUser = {
   name: "Anto Sureshkumar",
-  username: "anto_suresh",
+  username: "anto.dev",
   bio: "Developer in progress 💻 | MERN Stack Developer 🚀 | Building something creative.",
   website: "github.com",
-  avatar: "https://i.pravatar.cc/200?img=12",
+  avatar: "https://i.pravatar.cc/200?img=11",
 };
 
 const samplePosts = [
@@ -50,6 +52,9 @@ const samplePosts = [
 ];
 
 function Profile() {
+  const feed = useSelector((s) => s.posts) ?? [];
+  const mine = [...feed.filter((p) => p.username === "anto.dev"), ...samplePosts];
+  const saved = feed.filter((p) => p.saved);
   const [user, setUser] = useState(initialUser);
   const [activeTab, setActiveTab] = useState("posts");
   const [showEdit, setShowEdit] = useState(false);
@@ -66,6 +71,7 @@ function Profile() {
     e.preventDefault();
     setUser(editData);
     setShowEdit(false);
+    toast.success("Profile updated");
   };
 
   return (
@@ -96,7 +102,7 @@ function Profile() {
           </div>
 
           <div className="profile-stats">
-            <div><strong>{samplePosts.length}</strong> posts</div>
+            <div><strong>{mine.length}</strong> posts</div>
             <div><strong>1.2K</strong> followers</div>
             <div><strong>380</strong> following</div>
           </div>
@@ -125,9 +131,9 @@ function Profile() {
         </button>
       </div>
 
-      {activeTab === "posts" ? (
+      {activeTab === "posts" || saved.length ? (
         <div className="profile-posts-grid">
-          {samplePosts.map((post) => (
+          {(activeTab === "posts" ? mine : saved).map((post) => (
             <div className="profile-post-item" key={post.id}>
               <img src={post.image} alt="Profile post" />
               <div className="profile-post-overlay">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import {
   Heart,
   MessageCircle,
@@ -123,6 +124,7 @@ function Notifications() {
   };
 
   const markAllAsRead = () => {
+    toast.success("All caught up");
     setNotifications((prev) =>
       prev.map((notification) => ({
         ...notification,

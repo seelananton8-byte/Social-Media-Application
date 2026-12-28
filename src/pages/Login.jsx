@@ -1,16 +1,25 @@
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import toast from "react-hot-toast";
+import { login } from "../store/store";
+import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, Camera } from "lucide-react";
 import "../styles/auth.css";
 
 function Login() {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleLogin = (e) => {
     e.preventDefault();
-    alert("Login UI working! Backend authentication will be connected later.");
+    dispatch(login());
+    toast.success("Welcome back!");
+    navigate("/");
   };
 
   return (
@@ -61,7 +70,7 @@ function Login() {
               <input type="checkbox" />
               Remember me
             </label>
-            <a href="#forgot-password">Forgot password?</a>
+            <Link to="/forgot-password">Forgot Password?</Link>
           </div>
 
           <button type="submit" className="auth-submit">
